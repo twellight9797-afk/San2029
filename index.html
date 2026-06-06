@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ခရီးစဉ်နှင့် ကားဂိတ်မှတ်တမ်း</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f8f9fa;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Pyidaungsu';
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        hr {
+            margin: 30px 0;
+            border: 0;
+            border-top: 1px solid #eee;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .action-btn {
+            background-color: #e74c3c;
+            color: white;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .action-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📍 ခရီးစဉ်နှင့် ကားဂိတ်မှတ်တမ်း</h2>
+    
+    <form id="recordForm">
+        <div class="form-group">
+            <label for="placeName">နေရာ / ကားဂိတ်အမည်</label>
+            <input type="text" id="placeName" placeholder="ဥပမာ - အောင်မင်္ဂလာအဝေးပြေးဂိတ်၊ သီရိမန္ဒလာဂိတ်" required>
+        </div>
+        <div class="form-group">
+            <label for="location">မြို့နယ် / တည်နေရာ</label>
+            <input type="text" id="location" placeholder="ဥပမာ - ရန်ကုန်၊ မန္တလေး" required>
+        </div>
+        <div class="form-group">
+            <label for="notes">မှတ်ချက် / အမှတ်တရများ</label>
+            <textarea id="notes" placeholder="ဥပမာ - ဘယ်ကားလိုင်းစီးခဲ့တယ်၊ ဘာစားခဲ့တယ် စသဖြင့်..."></textarea>
+        </div>
+        <button type="submit">သိမ်းဆည်းမည်</button>
+    </form>
+
+    <hr>
+
+    <h3>📋 မှတ်တမ်းတင်ထားသောနေရာများ</h3>
+    <div class="search-box">
+        <input type="text" id="searchInp" placeholder="ရှာဖွေရန်..." onkeyup="searchRecords()">
+    </div>
+
+    <table id="recordsTable">
+        <thead>
+            <tr>
+                <th>နေရာ / ကားဂိတ်</th>
+                <th>တည်နေရာ</th>
+                <th>မှတ်ချက်</th>
+                <th>လုပ်ဆောင်ချက်</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    // Load existing records from LocalStorage
+    document.addEventListener("DOMContentLoaded", displayRecords);
+
+    const recordForm = document.getElementById("recordForm");
+
+    recordForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const placeName = document.getElementById("placeName").value;
+        const location = document.getElementById("location").value;
+        const notes = document.getElementById("notes").value;
+
+        const record = {
+            id: Date.now(),
+            placeName,
+            location,
+            notes
+        };
+
+        let records = localStorage.getItem("travelRecords") ? JSON.parse(localStorage.getItem("travelRecords")) : [];
+        records.push(record);
+        localStorage.setItem("travelRecords", JSON.stringify(records));
+
+        recordForm.reset();
+        displayRecords();
+    });
+
+    // Function to display records
+    function displayRecords() {
+        const tableBody = document.getElementById("tableBody");
+        let records = localStorage.getItem("travelRecords") ? JSON.parse(localStorage.getItem("travelRecords")) : [];
+
+        tableBody.innerHTML = "";
+
+        if (records.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="4" class="no-data">မှတ်တမ်းမရှိသေးပါ။</td></tr>`;
+            return;
+        }
+
+        records.forEach(record => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td><strong>${record.placeName}</strong></td>
+                <td>${record.location}</td>
+                <td>${record.notes || '-'}</td>
+                <td><button class="action-btn" onclick="deleteRecord(${record.id})">ဖျက်ရန်</button></td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+
+    // Function to delete a record
+    function deleteRecord(id) {
+        if(confirm("ဤမှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?")) {
+            let records = JSON.parse(localStorage.getItem("travelRecords"));
+            records = records.filter(record => record.id !== id);
+            localStorage.setItem("travelRecords", JSON.stringify(records));
+            displayRecords();
+        }
+    }
+
+    // Function to search/filter records
+    function searchRecords() {
+        const searchVal = document.getElementById("searchInp").value.toLowerCase();
+        const tableRows = document.getElementById("tableBody").getElementsByTagName("tr");
+
+        for (let i = 0; i < tableRows.length; i++) {
+            const row = tableRows[i];
+            if (row.innerText.toLowerCase().includes(searchVal)) {
+                row.style.display = "";
+            } else {
+                if(!row.classList.contains('no-data')) {
+                    row.style.display = "none";
+                }
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
